@@ -98,7 +98,7 @@ def page(body, n, foot=None):
     foot = foot or FOOT
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div class="top"><div class="brand">huggingface.co/<span>ehzawad</span></div><div class="pg">{n} / 03</div></div>{body}
-<div class="foot">{foot}<div class="tag"><div>BENGALI SPEECH-TO-TEXT. <span>SERVED FAST.</span></div><div>{'Swipe →' if n in ('01','02') else ''}</div></div></div></body></html>"""
+<div class="foot">{foot}</div></body></html>"""
 n4 = v("N40", 2048)
 p1 = page(f"""<div class="kick">SERVING SPEED · BENGALI SPEECH-TO-TEXT · 6 MODELS</div>
 <h1>An hour of Bengali audio<br>in 1.4 seconds.</h1>

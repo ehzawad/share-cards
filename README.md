@@ -31,7 +31,7 @@ This repo holds the design philosophy, the renderer and worked examples. Each ne
 | Explainer chip | mint tint `#EEF7F3`, border `#BFE5D7`, defines every term |
 | Accent (author's model) | `#0B7A5F` |
 | Other series | `#E0701B` · `#2563C9` · `#8B5CC4` · `#C0365A` · `#7D8590` |
-| Footer | setup and caveats in 15 px grey, then a two-tone tag line and "Swipe →" |
+| Footer | setup and caveats in 15 px grey, no tag line |
 
 ## Use
 
