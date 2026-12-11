@@ -9,7 +9,7 @@ This repo holds the design philosophy, the renderer and worked examples. Each ne
 
 - **As few cards as the story needs.** Usually two: one answers the main question, one explains what it means for a user. Every card dense but calm; no filler.
 - **Lead with the result as a plain-language fact.** "An hour of Bengali audio in 1.4 seconds." beats "2,598× RTF".
-- **Define the jargon on the card.** A tinted chip explains terms such as *requests in flight* or *× real time*, so nobody has to guess.
+- **Define the jargon on the card.** A tinted chip explains terms such as *users at once* or *× real time*, so nobody has to guess.
 - **Pick the chart form per question.** Scaling with load → line chart on a log axis; what each user experiences → table; fits-on-which-GPU → tiers. Not one chart for everything.
 - **The author's model is visually strongest** (thicker line, larger markers, highlighted row); every other model gets its own distinct colour and its full Hugging Face id. Never "ours"; credit every team.
 - **Compare only what is comparable.** Same inputs, same hardware, same settings; anything different is marked (†) and explained.

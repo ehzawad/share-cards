@@ -11,14 +11,14 @@ Turn measured results into 1–3 cards (usually 2) that a stranger understands o
 
 1. Collect the exact numbers from their source files (never from memory). Note sample sizes, number of runs, what differs between compared systems.
 2. Write the one question each card answers. Card 1 = the headline result; card 2 = what it means for a user (waits, cost, which device it fits).
-3. Decide the chart form per question: scaling with load → line chart, log x-axis; per-user experience → table; device fit → tiers; many benchmarks → dot plot or table. Never one form for everything.
+3. Decide the chart form per question: scaling with load → line chart, log x-axis (e.g. users at once); per-user experience → table; device fit → tiers; many benchmarks → dot plot or table. Never one form for everything.
 4. Decide what must be disclosed and what must not: setup and caveats yes; private infrastructure details no (describe hardware generically when required).
 
 ## Build
 
 1. Copy `examples/<closest>/make_cards.py` as a start; keep the design tokens (README "Design system"), change layout and copy to fit the data.
 2. Headline = the result as a plain fact (e.g. "An hour of Bengali audio in 1.4 seconds."). Subtitle = the comparison with bold numbers.
-3. Add an explainer chip that defines every term a non-expert would trip on (e.g. "requests in flight", "× real time", "median wait").
+3. Add an explainer chip that defines every term a non-expert would trip on (e.g. "users at once", "× real time", "median wait").
 4. The author's model: accent green `#0B7A5F`, thicker line, larger markers, highlighted table row. Other models: distinct colours from the palette, full Hugging Face ids, never "ours".
 5. Mark anything not like-for-like with † and explain it in the footer (e.g. different server, lower bound).
 6. Footer: setup, sample/run counts, caveats, and where to reproduce (dataset/repo link). Then the tag line and "Swipe →" on all but the last card.

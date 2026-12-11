@@ -58,7 +58,7 @@ def chart():
     for c in LV:
         g.append(f'<line x1="{xs(c):.1f}" y1="{T}" x2="{xs(c):.1f}" y2="{T+ph}" stroke="#EEF1F5" stroke-width="1"/>')
         g.append(f'<text x="{xs(c):.1f}" y="{T+ph+30}" text-anchor="middle" font-size="17" fill="#4A5568">{c:,}</text>')
-    g.append(f'<text x="{L+pw/2:.1f}" y="{H-8}" text-anchor="middle" font-size="18" font-weight="700" fill="#3B4A63">requests in flight at the same time (log scale)</text>')
+    g.append(f'<text x="{L+pw/2:.1f}" y="{H-8}" text-anchor="middle" font-size="18" font-weight="700" fill="#3B4A63">users sending audio at the same time (log scale)</text>')
     for k, name, hf, col, srv in reversed(M):
         pts = [(xs(c), ys(v(k, c))) for c in LV if v(k, c) is not None]
         wdt = 6 if k == "N40" else 3.5
@@ -73,7 +73,7 @@ def chart():
     return "".join(g)
 FOOT = ("Hardware: a single NVIDIA Blackwell GPU, the same for every model (exact configuration not disclosed because of infrastructure constraints). "
         "Same Bengali clips for every model (2–25 s, mean 11.5 s), OpenAI-style /v1/audio/transcriptions, greedy decoding, one pass per level, 0 failed requests. "
-        "Served with vLLM except † (vLLM cannot serve CTC/NeMo models; a simple batching server with the same API was used, so those numbers are lower bounds). "
+        "Served with vLLM except †: vLLM does not support CTC/NeMo models, so those two ran without vLLM's serving optimizations (continuous batching, CUDA graphs, parallel preprocessing) on a simple batching server with the same API; their numbers are not their best possible speed. "
         "Workload, scripts and raw results: huggingface.co/datasets/ehzawad/bengali-stt-serving-speed")
 def page(body, n):
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
@@ -82,8 +82,8 @@ def page(body, n):
 n4 = v("N40", 2048)
 p1 = page(f"""<div class="kick">SERVING SPEED · BENGALI SPEECH-TO-TEXT · 6 MODELS</div>
 <h1>An hour of Bengali audio<br>in 1.4 seconds.</h1>
-<div class="sub"><b>cohere-transcribe-2.0-nano-bn</b> keeps scaling as load grows: <b>{n4:,.0f}× real time</b> with 2,048 requests in flight, about <b>2×</b> the next model and <b>14×</b> Whisper-medium, on a single Blackwell GPU.</div>
-<div class="chip"><b>“In flight”</b> = requests the server is working on at the same moment. <b>1</b> = a single user who waits for each answer before sending the next. <b>2,048</b> = 2,048 users sending audio at once.  <b>× real time</b>: 1,000× = 1 hour of audio transcribed in 3.6 s.</div>
+<div class="sub"><b>cohere-transcribe-2.0-nano-bn</b> keeps scaling as load grows: <b>{n4:,.0f}× real time</b> with 2,048 users at once, about <b>2×</b> the next model and <b>14×</b> Whisper-medium, on a single Blackwell GPU.</div>
+<div class="chip"><b>Users at once</b> = how many people send a clip at the same moment. <b>1 user</b> waits for each answer before sending the next. <b>× real time</b>: 1,000× = 1 hour of audio transcribed in 3.6 s.</div>
 <div style="margin-top:22px">{chart()}</div>""", "01")
 rows = []
 for k, name, hf, col, srv in M:
@@ -94,6 +94,6 @@ for k, name, hf, col, srv in M:
 p2 = page(f"""<div class="kick">WHAT EACH USER WAITS · MEDIAN, SECONDS</div>
 <h1>Shorter waits at<br>every load.</h1>
 <div class="sub">With 2,048 users at once, half of them get their transcript within <b>8 s</b> from Nano, 14 s from Rumble and about <b>2 minutes</b> from Whisper-medium and Voxtral Slim.</div>
-<table><tr><th>Model</th><th>1 at a time</th><th>64</th><th>2,048</th><th>4,096</th><th>1 h audio*</th></tr>{''.join(rows)}</table>
-<div class="box"><h3>HOW TO READ IT</h3>Each cell is the <b>median wait per request</b>: half of the requests finished faster. Columns are <b>requests in flight</b>, i.e. processed together on the same server: “1 at a time” is a single user; 64, 2,048 and 4,096 are that many users sending audio at once. * Time to transcribe one hour of audio at 2,048 in flight (from throughput). Lower is better everywhere.</div>""", "02")
+<table><tr><th>Model</th><th>1<br>user</th><th>64<br>users</th><th>2,048<br>users</th><th>4,096<br>users</th><th>1 h<br>audio*</th></tr>{''.join(rows)}</table>
+<div class="box"><h3>HOW TO READ IT</h3>Each cell is the <b>median wait per request</b>: half finished faster. <b>Users at once</b> = people sending a clip to the same server at the same moment. * Time to transcribe one hour of audio with 2,048 users at once. Lower is better.</div>""", "02")
 open("card1.html", "w").write(p1); open("card2.html", "w").write(p2); print("ok")
