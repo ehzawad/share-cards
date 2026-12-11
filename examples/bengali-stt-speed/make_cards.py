@@ -36,13 +36,26 @@ h1{{font-family:Manrope;font-weight:800;font-size:62px;letter-spacing:-2px;line-
 table{{border-collapse:separate;border-spacing:0;width:100%;margin-top:26px;font-size:20px}}
 th{{font-family:Manrope;font-weight:800;font-size:14px;letter-spacing:1.2px;white-space:nowrap;color:#3B4A63;text-align:right;padding:0 10px 12px;text-transform:uppercase}}
 th:first-child{{text-align:left}}
-td{{padding:15px 8px;border-top:1px solid #E3E7EE;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}}
+td{{padding:15px 8px;border-top:1px solid #E3E7EE;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap}}
 td:first-child{{text-align:left}}
 .mname{{font-family:Manrope;font-weight:800;font-size:19px;letter-spacing:-.2px;white-space:nowrap}} .mid{{font-family:Manrope;font-size:13px;color:#6B7380;margin-top:3px;white-space:normal;max-width:390px}}
 .dot{{display:inline-block;width:14px;height:14px;border-radius:7px;margin-right:10px;vertical-align:1px}}
 tr.hi td{{background:#EEF7F3}} tr.hi td:first-child{{border-radius:12px 0 0 12px}} tr.hi td:last-child{{border-radius:0 12px 12px 0}}
 .big{{font-weight:800;color:#0B7A5F}}
 .box{{margin-top:24px;border:1.5px solid #E3E7EE;border-radius:18px;padding:18px 22px;background:#FFFFFFCC;font-size:18px;line-height:1.5;color:#2D3748}}
+.sec{{display:flex;justify-content:space-between;align-items:baseline;margin-top:30px;padding-bottom:10px;border-bottom:1.5px solid #E3E7EE;font-family:Manrope;font-weight:800;font-size:15px;letter-spacing:2.5px;color:#3B4A63}}
+.sec .note{{font-family:Inter;font-weight:500;letter-spacing:0;font-size:15px;color:#6B7380}}
+.bars{{margin-top:12px}}
+.brow{{display:flex;align-items:center;height:33px}}
+.bl{{width:300px;font-family:Manrope;font-weight:700;font-size:18px}}
+.bhi .bl{{font-weight:800}}
+.bt{{flex:1;display:flex;align-items:center;gap:12px}}
+.bb{{height:18px;border-radius:9px;opacity:.9}}
+.bhi .bb{{height:24px;border-radius:12px;opacity:1}}
+.bv{{font-size:18px;font-variant-numeric:tabular-nums;color:#2D3748;white-space:nowrap}}
+.bhi .bv{{font-weight:800;color:#0B7A5F;font-size:20px}}
+.pc{{color:#6B7380;font-size:18px;padding-right:18px !important}} .pchi{{color:#0B7A5F;font-weight:800}}
+.t2{{margin-top:6px}} .t2 td{{padding:11px 8px}}
 .box h3{{font-family:Manrope;font-size:15px;letter-spacing:3px;color:#3B4A63;margin-bottom:8px}}
 """
 def chart():
@@ -68,32 +81,88 @@ def chart():
         lx, ly = pts[-1]
         off = {"N40": -2, "RB": 10, "FC": -14, "W2V": 4, "TW": 2, "VS": 22}[k]
         lab = {"N40": "Nano", "RB": "Rumble", "FC": "FastConformer †", "W2V": "wav2vec2 †", "TW": "Whisper-med", "VS": "Voxtral Slim"}[k]
-        g.append(f'<text x="{lx+14:.1f}" y="{ly+6+off:.1f}" font-size="{19 if k=="N40" else 17}" font-weight="{800 if k=="N40" else 600}" fill="{col}">{lab} {v(k,4096):,.0f}×</text>')
+        if k == "N40":
+            g.append(f'<text x="{lx+14:.1f}" y="{ly-6:.1f}" font-size="19" font-weight="800" fill="{col}"><tspan x="{lx+14:.1f}">Cohere Transcribe</tspan><tspan x="{lx+14:.1f}" dy="23">2.0 Nano {v(k,4096):,.0f}×</tspan></text>')
+        else:
+            g.append(f'<text x="{lx+14:.1f}" y="{ly+6+off:.1f}" font-size="17" font-weight="600" fill="{col}">{lab} {v(k,4096):,.0f}×</text>')
     g.append("</svg>")
     return "".join(g)
 FOOT = ("Hardware: a single NVIDIA Blackwell GPU, the same for every model (exact configuration not disclosed because of infrastructure constraints). "
         "Same Bengali clips for every model (2–25 s, mean 11.5 s), OpenAI-style /v1/audio/transcriptions, greedy decoding, one pass per level, 0 failed requests. "
         "Served with vLLM except †: vLLM does not support CTC/NeMo models, so those two ran without vLLM's serving optimizations (continuous batching, CUDA graphs, parallel preprocessing) on a simple batching server with the same API; their numbers are not their best possible speed. "
         "Workload, scripts and raw results: huggingface.co/datasets/ehzawad/bengali-stt-serving-speed")
-def page(body, n):
+FOOT2 = ("Same setup as card 1: a single NVIDIA Blackwell GPU, same Bengali clips for every model, greedy decoding, 0 failed requests. "
+         "† not served with vLLM (unsupported model type), so not their best possible speed. "
+         "One-hour times are from throughput with 2,048 users at once. Raw results: huggingface.co/datasets/ehzawad/bengali-stt-serving-speed")
+def page(body, n, foot=None):
+    foot = foot or FOOT
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
-<div class="top"><div class="brand">huggingface.co/<span>ehzawad</span></div><div class="pg">{n} / 02</div></div>{body}
-<div class="foot">{FOOT}<div class="tag"><div>BENGALI SPEECH-TO-TEXT. <span>SERVED FAST.</span></div><div>{'Swipe →' if n=='01' else ''}</div></div></div></body></html>"""
+<div class="top"><div class="brand">huggingface.co/<span>ehzawad</span></div><div class="pg">{n} / 03</div></div>{body}
+<div class="foot">{foot}<div class="tag"><div>BENGALI SPEECH-TO-TEXT. <span>SERVED FAST.</span></div><div>{'Swipe →' if n in ('01','02') else ''}</div></div></div></body></html>"""
 n4 = v("N40", 2048)
 p1 = page(f"""<div class="kick">SERVING SPEED · BENGALI SPEECH-TO-TEXT · 6 MODELS</div>
 <h1>An hour of Bengali audio<br>in 1.4 seconds.</h1>
 <div class="sub"><b>cohere-transcribe-2.0-nano-bn</b> keeps scaling as load grows: <b>{n4:,.0f}× real time</b> with 2,048 users at once, about <b>2×</b> the next model and <b>14×</b> Whisper-medium, on a single Blackwell GPU.</div>
 <div class="chip"><b>Users at once</b> = how many people send a clip at the same moment. <b>1 user</b> waits for each answer before sending the next. <b>× real time</b>: 1,000× = 1 hour of audio transcribed in 3.6 s.</div>
 <div style="margin-top:22px">{chart()}</div>""", "01")
+PARAMS = {"N40": 456215455, "RB": 423387648, "FC": 115639777, "W2V": 315526871, "TW": 763857920, "VS": 1830490112}  # counted from the weight files
+def pfmt(n): return f"{n/1e9:.2f}B" if n >= 1e9 else f"{n/1e6:.0f}M"
+SHORT = {"N40": "Cohere Transcribe 2.0 Nano", "RB": "Rumble", "FC": "FastConformer †", "W2V": "wav2vec2 †", "TW": "Whisper-medium", "VS": "Voxtral Slim"}
+# section A: time to transcribe one hour of audio at 2,048 users at once (from throughput), bars, shortest first
+hrs = sorted(((3600 / v(k, 2048), k, col) for k, _, _, col, _ in M))
+mx = max(h for h, _, _ in hrs)
+bars = []
+for h, k, col in hrs:
+    hi = k == "N40"
+    w = max(1.2, 84 * h / mx)
+    bars.append(f'<div class="brow{" bhi" if hi else ""}"><div class="bl" style="color:{col if hi else "#2D3748"}">{SHORT[k]}</div>'
+                f'<div class="bt"><div class="bb" style="width:{w:.1f}%;background:{col}"></div><div class="bv">{h:.1f} s</div></div></div>')
 rows = []
-for k, name, hf, col, srv in M:
+for k, name, hf, col, srv in sorted(M, key=lambda m: v(m[0], 2048, 1)):  # order by median wait at 2,048 users
     cls = ' class="hi"' if k == "N40" else ""
-    cells = "".join(f'<td{" class=big" if k=="N40" else ""}>{v(k,c,1):.2f} s</td>' if v(k,c,1) < 1 else f'<td{" class=big" if k=="N40" else ""}>{v(k,c,1):.0f} s</td>' for c in (1, 64, 2048, 4096))
-    hr = 3600 / v(k, 2048)
-    rows.append(f'<tr{cls}><td><div class="mname"><span class="dot" style="background:{col}"></span>{name}</div><div class="mid">{hf} · {srv}</div></td>{cells}<td{" class=big" if k=="N40" else ""}>{hr:.1f} s</td></tr>')
-p2 = page(f"""<div class="kick">WHAT EACH USER WAITS · MEDIAN, SECONDS</div>
-<h1>Shorter waits at<br>every load.</h1>
-<div class="sub">With 2,048 users at once, half of them get their transcript within <b>8 s</b> from Nano, 14 s from Rumble and about <b>2 minutes</b> from Whisper-medium and Voxtral Slim.</div>
-<table><tr><th>Model</th><th>1<br>user</th><th>64<br>users</th><th>2,048<br>users</th><th>4,096<br>users</th><th>1 h<br>audio*</th></tr>{''.join(rows)}</table>
-<div class="box"><h3>HOW TO READ IT</h3>Each cell is the <b>median wait per request</b>: half finished faster. <b>Users at once</b> = people sending a clip to the same server at the same moment. * Time to transcribe one hour of audio with 2,048 users at once. Lower is better.</div>""", "02")
-open("card1.html", "w").write(p1); open("card2.html", "w").write(p2); print("ok")
+    big = " class=big" if k == "N40" else ""
+    cells = "".join(f'<td{big}>{v(k,c,1):.2f} s</td>' if v(k,c,1) < 1 else f'<td{big}>{v(k,c,1):.1f} s</td>' for c in (1, 64, 2048, 4096))
+    rows.append(f'<tr{cls}><td><div class="mname"><span class="dot" style="background:{col}"></span>{name}</div><div class="mid">{hf} · {srv}</div></td><td class="pc{" pchi" if k=="N40" else ""}">{pfmt(PARAMS[k])}</td>{cells}</tr>')
+p2 = page(f"""<div class="kick">WHAT EACH USER WAITS</div>
+<h1 style="font-size:56px">Shorter waits at every load.</h1>
+<div class="sub">With 2,048 users at once, half of them get their transcript within <b>{v('N40',2048,1):.1f} s</b> from Nano, {v('RB',2048,1):.1f} s from Rumble and about <b>2 minutes</b> from Voxtral Slim and Whisper-medium.</div>
+<div class="sec"><div>ONE HOUR OF AUDIO, TRANSCRIBED IN</div><div class="note">shorter is better</div></div>
+<div class="bars">{''.join(bars)}</div>
+<div class="sec"><div>MEDIAN WAIT PER REQUEST</div><div class="note">half of the requests finished faster · lower is better</div></div>
+<table class="t2"><tr><th>Model</th><th>Params</th><th>1 user</th><th>64 users</th><th>2,048 users</th><th>4,096 users</th></tr>{''.join(rows)}</table>""", "02", FOOT2)
+# ---- card 3: accuracy (same six models) ----
+from decimal import Decimal, ROUND_HALF_UP
+def r1(x): return str(Decimal(str(x)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+ACC = {  # WER %, unmodified scorer; FLEURS bn_in test (920); average = equal-weight mean of SVQ, SPRING-INX, MUCS, panel, audiobooks
+    "N40": {"fleurs": 13.65, "sets": [16.10, 26.64, 23.31, 25.86, 18.62]},
+    "RB":  {"fleurs": 14.88, "sets": [16.97, 26.85, 23.18, 26.58, 20.01]},
+    "FC":  {"fleurs": 36.21, "sets": [101.05, 37.64, 49.31, 55.13, 46.97]},
+    "W2V": {"fleurs": 24.40, "sets": [30.48, 47.85, 36.36, 46.74, 32.54]},
+    "TW":  {"fleurs": 16.26, "sets": [18.25, 33.30, 26.94, 36.68, 20.38]},
+    "VS":  {"fleurs": 14.74, "sets": [16.44, 26.16, 21.41, 26.51, 18.62]},
+}
+for k in ACC: ACC[k]["avg"] = sum(ACC[k]["sets"]) / 5
+order = sorted(M, key=lambda m: ACC[m[0]]["fleurs"])
+fmx = max(ACC[k]["fleurs"] for k in ACC)
+bars3 = []
+for k, name, hf, col, srv in order:
+    hi = k == "N40"; f = ACC[k]["fleurs"]
+    bars3.append(f'<div class="brow{" bhi" if hi else ""}"><div class="bl" style="color:{col if hi else "#2D3748"}">{SHORT[k].replace(" †","")}</div>'
+                 f'<div class="bt"><div class="bb" style="width:{84*f/fmx:.1f}%;background:{col}"></div><div class="bv">{r1(f)}%</div></div></div>')
+rows3 = []
+for k, name, hf, col, srv in order:
+    cls = ' class="hi"' if k == "N40" else ""; big = " class=big" if k == "N40" else ""
+    rows3.append(f'<tr{cls}><td><div class="mname"><span class="dot" style="background:{col}"></span>{name}</div><div class="mid">{hf}</div></td>'
+                 f'<td class="pc{" pchi" if k=="N40" else ""}">{pfmt(PARAMS[k])}</td><td{big}>{r1(ACC[k]["fleurs"])}%</td><td{big}>{r1(ACC[k]["avg"])}%</td></tr>')
+FOOT3 = ("WER = share of words wrong. FLEURS: google/fleurs, Bengali test split (920 clips). Average: equal-weight mean WER over Google SVQ (5,300 clips), "
+         "SPRING-INX code-mixed (1,301), MUCS lectures (2,618), a mixed panel (1,055) and 4 audiobooks. Same text normalisation and greedy decoding for every model. "
+         "FastConformer adds extra words on noisy and silent audio, which pushes its SVQ WER past 100%. "
+         "Per-set results: huggingface.co/datasets/ehzawad/bengali-stt-benchmark-testsets · code: github.com/ehzawad/bengali-stt-vllm-benchmark")
+p3 = page(f"""<div class="kick">ACCURACY · WORD ERROR RATE</div>
+<h1 style="font-size:56px">Fast, and just as accurate.</h1>
+<div class="sub">Lowest FLEURS error of the six (<b>{r1(ACC['N40']['fleurs'])}%</b>), and level on average with Voxtral Slim ({r1(ACC['N40']['avg'])}% vs {r1(ACC['VS']['avg'])}%), a model <b>4×</b> its size and <b>15×</b> slower.</div>
+<div class="sec"><div>FLEURS · STANDARD BENGALI TEST</div><div class="note">WER · lower is better</div></div>
+<div class="bars">{''.join(bars3)}</div>
+<div class="sec"><div>WORD ERROR RATE</div><div class="note">lower is better</div></div>
+<table class="t2"><tr><th>Model</th><th>Params</th><th>FLEURS</th><th>Average of 5 sets</th></tr>{''.join(rows3)}</table>""", "03", FOOT3)
+open("card1.html", "w").write(p1); open("card2.html", "w").write(p2); open("card3.html", "w").write(p3); print("ok")

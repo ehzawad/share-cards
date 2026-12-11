@@ -45,7 +45,7 @@ Run the renderer on a machine that allows headless Chromium (some shared servers
 
 ## Examples
 
-- [`examples/bengali-stt-speed`](examples/bengali-stt-speed): serving speed of six Bengali speech-to-text models (two cards).
+- [`examples/bengali-stt-speed`](examples/bengali-stt-speed): serving speed of six Bengali speech-to-text models (three cards: speed, waits, accuracy).
 
 ![Serving speed, card 2](examples/bengali-stt-speed/card2.png)
 
@@ -56,3 +56,7 @@ Code MIT (Emrul Hasan Zawad). Fonts are not included; they are downloaded under 
 ## Claude Code skill
 
 [`skills/share-cards/SKILL.md`](skills/share-cards/SKILL.md) packages the philosophy and the build/check steps as a Claude Code skill. Copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) to use it.
+
+## Vector output
+
+`python render_vector.py <dir>` writes each `cardN.html` as a vector PDF (fonts embedded) and a 2x PNG; `pdftocairo -svg cardN.pdf cardN.svg` gives SVG, and `pdfunite card*.pdf cards.pdf` makes one PDF that LinkedIn shows as a swipeable document carousel.
