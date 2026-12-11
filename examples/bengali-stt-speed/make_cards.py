@@ -1,4 +1,4 @@
-"""Two 1080x1350 share cards for the Bengali STT serving-speed benchmark (HTML -> PNG via Playwright Chromium)."""
+"""Three 1080x1350 share cards for the Bengali STT speed and accuracy benchmark (HTML -> PNG via Playwright Chromium)."""
 import json, math, sys, os
 D = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "data.json"))
 FONT = os.environ.get("FONTDIR", "fonts")
@@ -90,10 +90,10 @@ def chart():
 FOOT = ("Hardware: a single NVIDIA Blackwell GPU, the same for every model (exact configuration not disclosed because of infrastructure constraints). "
         "Same Bengali clips for every model (2–25 s, mean 11.5 s), OpenAI-style /v1/audio/transcriptions, greedy decoding, one pass per level, 0 failed requests. "
         "Served with vLLM except †: vLLM does not support CTC/NeMo models, so those two ran without vLLM's serving optimizations (continuous batching, CUDA graphs, parallel preprocessing) on a simple batching server with the same API; their numbers are not their best possible speed. "
-        "Workload, scripts and raw results: huggingface.co/datasets/ehzawad/bengali-stt-serving-speed")
+        "Test clips: huggingface.co/datasets/ehzawad/bengali-stt-benchmark-testsets · code: github.com/ehzawad/bengali-stt-vllm-benchmark")
 FOOT2 = ("Same setup as card 1: a single NVIDIA Blackwell GPU, same Bengali clips for every model, greedy decoding, 0 failed requests. "
          "† not served with vLLM (unsupported model type), so not their best possible speed. "
-         "One-hour times are from throughput with 2,048 users at once. Raw results: huggingface.co/datasets/ehzawad/bengali-stt-serving-speed")
+         "One-hour times are from throughput with 2,048 users at once. Test clips: huggingface.co/datasets/ehzawad/bengali-stt-benchmark-testsets")
 def page(body, n, foot=None):
     foot = foot or FOOT
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
