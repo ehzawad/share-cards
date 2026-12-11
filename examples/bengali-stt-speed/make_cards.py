@@ -55,7 +55,7 @@ tr.hi td{{background:#EEF7F3}} tr.hi td:first-child{{border-radius:12px 0 0 12px
 .bv{{font-size:18px;font-variant-numeric:tabular-nums;color:#2D3748;white-space:nowrap}}
 .bhi .bv{{font-weight:800;color:#0B7A5F;font-size:20px}}
 .pc{{color:#6B7380;font-size:18px;padding-right:18px !important}} .pchi{{color:#0B7A5F;font-weight:800}}
-.t2{{margin-top:6px}} .t2 td{{padding:11px 8px}}
+.t2{{margin-top:6px}} .t3 td.wcell{{font-size:19px;padding:11px 6px}} .t3 th{{padding:0 6px 12px}} td.best{{font-weight:800;color:#141821}} td.nanox{{color:#0B7A5F;font-weight:600}} .t2 td{{padding:11px 8px}}
 .box h3{{font-family:Manrope;font-size:15px;letter-spacing:3px;color:#3B4A63;margin-bottom:8px}}
 """
 def chart():
@@ -150,19 +150,26 @@ for k, name, hf, col, srv in order:
     bars3.append(f'<div class="brow{" bhi" if hi else ""}"><div class="bl" style="color:{col if hi else "#2D3748"}">{SHORT[k].replace(" †","")}</div>'
                  f'<div class="bt"><div class="bb" style="width:{84*f/fmx:.1f}%;background:{col}"></div><div class="bv">{r1(f)}%</div></div></div>')
 rows3 = []
+COLS = [("FLEURS", lambda k: ACC[k]["fleurs"])] + [(n, (lambda i: (lambda k: ACC[k]["sets"][i]))(i)) for i, n in enumerate(["SVQ", "SPRING", "MUCS", "Panel", "Books"])]
+best = [min(Decimal(r1(f(m[0]))) for m in M) for _, f in COLS]
 for k, name, hf, col, srv in order:
-    cls = ' class="hi"' if k == "N40" else ""; big = " class=big" if k == "N40" else ""
-    rows3.append(f'<tr{cls}><td><div class="mname"><span class="dot" style="background:{col}"></span>{name}</div><div class="mid">{hf}</div></td>'
-                 f'<td class="pc{" pchi" if k=="N40" else ""}">{pfmt(PARAMS[k])}</td><td{big}>{r1(ACC[k]["fleurs"])}%</td><td{big}>{r1(ACC[k]["avg"])}%</td></tr>')
-FOOT3 = ("WER = share of words wrong. FLEURS: google/fleurs, Bengali test split (920 clips). Average: equal-weight mean WER over Google SVQ (5,300 clips), "
-         "SPRING-INX code-mixed (1,301), MUCS lectures (2,618), a mixed panel (1,055) and 4 audiobooks. Same text normalisation and greedy decoding for every model. "
+    cls = ' class="hi"' if k == "N40" else ""
+    cells = ""
+    for (cn, f), b in zip(COLS, best):
+        val = r1(f(k)); isb = Decimal(val) == b
+        c = "big" if k == "N40" else ("best" if isb else "")
+        if k == "N40" and not isb: c = "nanox"
+        cells += f'<td class="{c} wcell">{val}</td>'
+    rows3.append(f'<tr{cls}><td><div class="mname"><span class="dot" style="background:{col}"></span>{name}</div><div class="mid">{hf}</div></td>{cells}</tr>')
+FOOT3 = ("WER = share of words wrong. FLEURS = google/fleurs Bengali test (920 clips) · SVQ = Google Simple Voice Questions (5,300) · SPRING = SPRING-INX code-mixed (1,301) · "
+         "MUCS = code-mixed lectures (2,618) · Panel = mixed public sets (1,055) · Books = 4 audiobooks. Same text normalisation and greedy decoding for every model. "
          "FastConformer adds extra words on noisy and silent audio, which pushes its SVQ WER past 100%. "
-         "Per-set results: huggingface.co/datasets/ehzawad/bengali-stt-benchmark-testsets · code: github.com/ehzawad/bengali-stt-vllm-benchmark")
+         "Data: huggingface.co/datasets/ehzawad/bengali-stt-benchmark-testsets · code: github.com/ehzawad/bengali-stt-vllm-benchmark")
 p3 = page(f"""<div class="kick">ACCURACY · WORD ERROR RATE</div>
 <h1 style="font-size:56px">Fast, and just as accurate.</h1>
-<div class="sub">Lowest FLEURS error of the six (<b>{r1(ACC['N40']['fleurs'])}%</b>), and level on average with Voxtral Slim ({r1(ACC['N40']['avg'])}% vs {r1(ACC['VS']['avg'])}%), a model <b>4×</b> its size and <b>15×</b> slower.</div>
+<div class="sub">Best or tied on <b>4 of 6</b> test sets, including FLEURS (<b>{r1(ACC['N40']['fleurs'])}%</b>). Voxtral Slim, a model <b>4×</b> its size and <b>15×</b> slower, leads on the two code-mixed sets.</div>
 <div class="sec"><div>FLEURS · STANDARD BENGALI TEST</div><div class="note">WER · lower is better</div></div>
 <div class="bars">{''.join(bars3)}</div>
-<div class="sec"><div>WORD ERROR RATE</div><div class="note">lower is better</div></div>
-<table class="t2"><tr><th>Model</th><th>Params</th><th>FLEURS</th><th>Average of 5 sets</th></tr>{''.join(rows3)}</table>""", "03", FOOT3)
+<div class="sec"><div>WORD ERROR RATE (%) ON EVERY TEST SET</div><div class="note">bold = best in column · lower is better</div></div>
+<table class="t2 t3"><tr><th>Model</th>{''.join(f"<th>{c}</th>" for c, _ in COLS)}</tr>{''.join(rows3)}</table>""", "03", FOOT3)
 open("card1.html", "w").write(p1); open("card2.html", "w").write(p2); open("card3.html", "w").write(p3); print("ok")
