@@ -3,7 +3,7 @@ import json, math, sys, os
 D = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "data.json"))
 FONT = os.environ.get("FONTDIR", "fonts")
 M = [  # key, display, hf id, colour, server
-    ("N40", "cohere-transcribe-2.0-nano-bn-BD", "ehzawad/cohere-transcribe-2.0-nano-bn-BD", "#0B7A5F", "vLLM"),
+    ("N40", "cohere-transcribe-2.0-nano-bn", "ehzawad/cohere-transcribe-2.0-nano-bn", "#0B7A5F", "vLLM"),
     ("RB",  "Rumble-2-Flash-bn", "ehzawad/Rumble-2-Flash-bn", "#E0701B", "vLLM"),
     ("FC",  "titu_stt_bn_fastconformer", "hishab/titu_stt_bn_fastconformer", "#2563C9", "batching server †"),
     ("W2V", "wav2vec2 Bengali (Kaggle)", "nischaydnk/bengali-wav2vec2-finetuned", "#8B5CC4", "batching server †"),
@@ -82,7 +82,7 @@ def page(body, n):
 n4 = v("N40", 2048)
 p1 = page(f"""<div class="kick">SERVING SPEED · BENGALI SPEECH-TO-TEXT · 6 MODELS</div>
 <h1>An hour of Bengali audio<br>in 1.4 seconds.</h1>
-<div class="sub"><b>cohere-transcribe-2.0-nano-bn-BD</b> keeps scaling as load grows: <b>{n4:,.0f}× real time</b> with 2,048 requests in flight, about <b>2×</b> the next model and <b>14×</b> Whisper-medium, on a single Blackwell GPU.</div>
+<div class="sub"><b>cohere-transcribe-2.0-nano-bn</b> keeps scaling as load grows: <b>{n4:,.0f}× real time</b> with 2,048 requests in flight, about <b>2×</b> the next model and <b>14×</b> Whisper-medium, on a single Blackwell GPU.</div>
 <div class="chip"><b>“In flight”</b> = requests the server is working on at the same moment. <b>1</b> = a single user who waits for each answer before sending the next. <b>2,048</b> = 2,048 users sending audio at once.  <b>× real time</b>: 1,000× = 1 hour of audio transcribed in 3.6 s.</div>
 <div style="margin-top:22px">{chart()}</div>""", "01")
 rows = []
